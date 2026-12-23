@@ -37,7 +37,7 @@ final class RtspServer {
         var errorDescription: String? { "Port tidak valid (pakai 1024-65535)." }
     }
 
-    init(port: Int, codec: Codec, streamName: String, bitrateKbps: Int, maxClients: Int = 2) throws {
+    init(port: Int, codec: Codec, streamName: String, bitrateKbps: Int, maxClients: Int = 3) throws {
         guard (1024...65535).contains(port) else { throw ServerError.badPort }
         self.port = UInt16(port)
         self.codec = codec

@@ -1,4 +1,4 @@
-name: WiFiCam
+name: LiveIn
 options:
   bundleIdPrefix: com.hec
   deploymentTarget:
@@ -11,19 +11,19 @@ settings:
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:
-  WiFiCam:
+  LiveIn:
     type: application
     platform: iOS
     sources:
-      - path: Sources/WiFiCam
+      - path: Sources/LiveIn
     settings:
       base:
         # GANTI dengan bundle ID milikmu sendiri kalau memakai akun Apple Developer berbayar
         PRODUCT_BUNDLE_IDENTIFIER: com.hec.wificam.ios
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: WiFiCam
-        INFOPLIST_KEY_NSCameraUsageDescription: "WiFiCam memakai kamera untuk mengirim video ke OBS lewat WiFi."
-        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "WiFiCam membuka server RTSP di jaringan lokal supaya OBS atau VLC bisa mengambil video."
+        INFOPLIST_KEY_CFBundleDisplayName: LiveIn
+        INFOPLIST_KEY_NSCameraUsageDescription: "LiveIn memakai kamera untuk mengirim video ke OBS lewat WiFi."
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "LiveIn membuka server RTSP di jaringan lokal supaya OBS atau VLC bisa mengambil video."
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
@@ -31,10 +31,10 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ENABLE_PREVIEWS: NO
 schemes:
-  WiFiCam:
+  LiveIn:
     build:
       targets:
-        WiFiCam: all
+        LiveIn: all
     run:
       config: Debug
     archive:

@@ -2,79 +2,61 @@ name: Build iOS (tanpa signing)
 
 on:
   push:
-      branches: [main, master]
-        workflow_dispatch:
+    branches: [main, master]
+  workflow_dispatch:
 
-        jobs:
-          build:
-              runs-on: macos-26
-                  timeout-minutes: 30
-                      steps:
-                            - uses: actions/checkout@v4
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
 
-                                  - name: Cari folder project (project.yml)
-                                          id: locate
-                                                  run: |
-                                                            PF=$(find . -name project.yml -not -path "./.git/*" | head -1)
-                                                                      if [ -z "$PF" ]; then
-                                                                                  echo "project.yml TIDAK ditemukan di repo. Isi repo:"
-                                                                                              find . -not -path "./.git/*" | head -60
-                                                                                                          exit 1
-                                                                                                                    fi
-                                                                                                                              echo "project.yml ada di: $PF"
-                                                                                                                                        echo "dir=$(dirname "$PF")" >> "$GITHUB_OUTPUT"
+      - name: Versi Xcode
+        run: xcodebuild -version
 
-                                                                                                                                              - name: Versi Xcode
-                                                                                                                                                      run: xcodebuild -version
+      - name: Pasang XcodeGen
+        run: brew install xcodegen
 
-                                                                                                                                                            - name: Pasang XcodeGen
-                                                                                                                                                                    run: brew install xcodegen
+      - name: Buat project Xcode dari project.yml
+        run: xcodegen generate
 
-                                                                                                                                                                          - name: Buat project Xcode dari project.yml
-                                                                                                                                                                                  working-directory: ${{ steps.locate.outputs.dir }}
-                                                                                                                                                                                          run: xcodegen generate
+      - name: Build (Release, tanpa signing)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project LiveIn.xcodeproj \
+            -scheme LiveIn \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build.log
 
-                                                                                                                                                                                                - name: Build (Release, tanpa signing)
-                                                                                                                                                                                                        working-directory: ${{ steps.locate.outputs.dir }}
-                                                                                                                                                                                                                run: |
-                                                                                                                                                                                                                          set -o pipefail
-                                                                                                                                                                                                                                    xcodebuild \
-                                                                                                                                                                                                                                                -project WiFiCam.xcodeproj \
-                                                                                                                                                                                                                                                            -scheme WiFiCam \
-                                                                                                                                                                                                                                                                        -configuration Release \
-                                                                                                                                                                                                                                                                                    -sdk iphoneos \
-                                                                                                                                                                                                                                                                                                -destination 'generic/platform=iOS' \
-                                                                                                                                                                                                                                                                                                            -derivedDataPath build \
-                                                                                                                                                                                                                                                                                                                        CODE_SIGNING_ALLOWED=NO \
-                                                                                                                                                                                                                                                                                                                                    CODE_SIGNING_REQUIRED=NO \
-                                                                                                                                                                                                                                                                                                                                                CODE_SIGN_IDENTITY="" \
-                                                                                                                                                                                                                                                                                                                                                            build 2>&1 | tee build.log
+      - name: Bungkus jadi IPA (belum bertanda tangan)
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/LiveIn.app Payload/
+          zip -qry LiveIn-unsigned.ipa Payload
 
-                                                                                                                                                                                                                                                                                                                                                                  - name: Bungkus jadi IPA (belum bertanda tangan)
-                                                                                                                                                                                                                                                                                                                                                                          working-directory: ${{ steps.locate.outputs.dir }}
-                                                                                                                                                                                                                                                                                                                                                                                  run: |
-                                                                                                                                                                                                                                                                                                                                                                                            mkdir -p Payload
-                                                                                                                                                                                                                                                                                                                                                                                                      cp -R build/Build/Products/Release-iphoneos/WiFiCam.app Payload/
-                                                                                                                                                                                                                                                                                                                                                                                                                zip -qry WiFiCam-unsigned.ipa Payload
+      - name: Unggah IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiveIn-unsigned-ipa
+          path: LiveIn-unsigned.ipa
 
-                                                                                                                                                                                                                                                                                                                                                                                                                      - name: Unggah IPA
-                                                                                                                                                                                                                                                                                                                                                                                                                              uses: actions/upload-artifact@v4
-                                                                                                                                                                                                                                                                                                                                                                                                                                      with:
-                                                                                                                                                                                                                                                                                                                                                                                                                                                name: WiFiCam-unsigned-ipa
-                                                                                                                                                                                                                                                                                                                                                                                                                                                          path: ${{ steps.locate.outputs.dir }}/WiFiCam-unsigned.ipa
+      - name: Tampilkan hanya baris error (salin ini ke Claude kalau gagal)
+        if: failure()
+        run: |
+          echo "=== ERROR ==="
+          grep -E "error:|warning: unable|fatal" build.log | head -60 || true
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                - name: Tampilkan hanya baris error (salin ini ke Claude kalau gagal)
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if: failure()
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                working-directory: ${{ steps.locate.outputs.dir }}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        run: |
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  echo "=== ERROR ==="
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            grep -E "error:|warning: unable|fatal" build.log | head -60 || true
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  - name: Unggah log build kalau gagal
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          if: failure()
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  uses: actions/upload-artifact@v4
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          with:
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    name: build-log
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              path: ${{ steps.locate.outputs.dir }}/build.log
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        if-no-files-found: ignore
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
+      - name: Unggah log build kalau gagal
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log

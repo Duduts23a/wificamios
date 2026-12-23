@@ -8,7 +8,7 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Color.liBackground.ignoresSafeArea()
 
             CameraPreview(session: ctl.session, portrait: ctl.settings.portrait)
                 .ignoresSafeArea()
@@ -40,9 +40,14 @@ struct ContentView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 0) {
+                Text("Live")
+                Text("In").foregroundStyle(Color.liAccent)
+            }
+            .font(.title3.bold())
             HStack(spacing: 8) {
                 Circle()
-                    .fill(ctl.isStreaming ? Color.red : Color.green)
+                    .fill(ctl.isStreaming ? Color.liStop : Color.liLive)
                     .frame(width: 10, height: 10)
                 Text(ctl.settings.deviceName)
                     .font(.headline)
@@ -50,7 +55,7 @@ struct ContentView: View {
                 if ctl.hot {
                     Label("Panas", systemImage: "thermometer.high")
                         .font(.caption)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Color.liWarning)
                 }
             }
             Text(ctl.statusText)
@@ -62,7 +67,7 @@ struct ContentView: View {
             if ctl.urls.isEmpty {
                 Text("Tidak ada WiFi. Sambungkan ke WiFi atau aktifkan hotspot.")
                     .font(.footnote)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Color.liWarning)
             } else {
                 ForEach(ctl.urls, id: \.self) { url in
                     Button {
@@ -77,7 +82,7 @@ struct ContentView: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 12))
+        .liCard(.liPanel, radius: 14)
         .foregroundStyle(.white)
     }
 
@@ -89,7 +94,7 @@ struct ContentView: View {
                 Image(systemName: ctl.torchOn ? "flashlight.on.fill" : "flashlight.off.fill")
                     .font(.title2)
                     .frame(width: 52, height: 52)
-                    .background(.black.opacity(0.55), in: Circle())
+                    .liCard(.liButton, radius: 14)
             }
             .disabled(!ctl.hasTorch)
 
@@ -99,9 +104,9 @@ struct ContentView: View {
                 ZStack {
                     Circle().strokeBorder(.white, lineWidth: 4).frame(width: 78, height: 78)
                     if ctl.isStreaming {
-                        RoundedRectangle(cornerRadius: 8).fill(.red).frame(width: 34, height: 34)
+                        RoundedRectangle(cornerRadius: 8).fill(Color.liStop).frame(width: 34, height: 34)
                     } else {
-                        Circle().fill(.red).frame(width: 62, height: 62)
+                        Circle().fill(Color.liAccent).frame(width: 62, height: 62)
                     }
                 }
             }
@@ -113,7 +118,7 @@ struct ContentView: View {
                 Image(systemName: "arrow.triangle.2.circlepath.camera")
                     .font(.title2)
                     .frame(width: 52, height: 52)
-                    .background(.black.opacity(0.55), in: Circle())
+                    .liCard(.liButton, radius: 14)
             }
             .disabled(ctl.isStreaming)
 
@@ -123,7 +128,7 @@ struct ContentView: View {
                 Image(systemName: "gearshape")
                     .font(.title2)
                     .frame(width: 52, height: 52)
-                    .background(.black.opacity(0.55), in: Circle())
+                    .liCard(.liButton, radius: 14)
             }
         }
         .foregroundStyle(.white)

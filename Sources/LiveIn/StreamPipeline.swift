@@ -116,7 +116,7 @@ final class StreamPipeline {
         let srv = try RtspServer(
             port: settings.port,
             codec: settings.codec,
-            streamName: "WiFiCam \(settings.deviceName)",
+            streamName: "LiveIn \(settings.deviceName)",
             bitrateKbps: settings.bitrateKbps
         )
         srv.paramsProvider = { [weak enc] in enc?.currentParams() }

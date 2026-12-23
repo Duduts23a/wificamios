@@ -88,6 +88,8 @@ struct SettingsView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.liBackground)
             .navigationTitle("Pengaturan")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -96,5 +98,6 @@ struct SettingsView: View {
                 }
             }
         }
+        .tint(.liAccent)
     }
 }

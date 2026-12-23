@@ -1,11 +1,12 @@
 import SwiftUI
 
 @main
-struct WiFiCamApp: App {
+struct LiveInApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .preferredColorScheme(.dark)
+                .tint(.liAccent)
         }
     }
 }

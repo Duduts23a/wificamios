@@ -48,7 +48,7 @@ final class StreamController: ObservableObject {
         let granted = await AVCaptureDevice.requestAccess(for: .video)
         guard granted else {
             statusText = "Izin kamera ditolak"
-            errorMessage = "Izin kamera ditolak. Buka Pengaturan iPhone > WiFiCam > Kamera, lalu aktifkan."
+            errorMessage = "Izin kamera ditolak. Buka Pengaturan iPhone > LiveIn > Kamera, lalu aktifkan."
             return
         }
         applySettingsToPreview()
